@@ -1,53 +1,57 @@
-# AI Secretary: Automated Job-Intake Pipeline
+# AI Secretary: Resume-Matched Job Intelligence
 
-A personal workflow automation that turns hundreds of job-alert emails into a scored, de-duplicated, trackable pipeline.
+**Every morning, hundreds of job alerts. AI Secretary reads them all, so I only read the ones that fit.**
 
-> **Scope:** Built and running for personal use. Rule-based scoring; no paid AI model calls.
+![Daily Digest](docs/daily-digest.png)
 
-## The business problem
+> **Scope:** Built and in daily personal use. Match scoring is rule-based against defined resume profiles; no paid AI model calls.
 
-Job-alert emails pile up faster than anyone can read them. Reviewing them by hand is slow and inconsistent: duplicates slip through, good matches get buried, and there's no record of what was reviewed, applied to or expired. It's the same intake-triage problem many small teams face with leads, tickets or orders.
+## The problem
 
-## What I built
+Serious job searching means too many postings and not enough hours. LinkedIn alerts arrive by the hundred, the same role shows up in several emails, and strong matches get buried under noise. Reading every one by hand is slow and inconsistent, and nothing tracks what was reviewed, applied to or expired.
 
-| Area | What I did |
-|---|---|
-| Intake | Pulls job-alert emails over IMAP and parses each posting into structured records |
-| Data store | SQLite database with lifecycle states: backlog, pipeline (applied), archive, expired, deleted |
-| De-duplication | Collapses the same posting across emails and runs |
-| Scoring | Rule-based fit scoring against defined criteria and resume profiles, with signals for remote work, salary and freshness |
-| Dashboard | Web dashboard with Daily Digest, Backlog, Pipeline, Archive, Expired and System Status views |
-| Operations | 7-stage intake pipeline with per-stage counts, run log, source health and a database sweep |
+## What it does
 
-## Pipeline
+- **Resumes become scoring profiles.** My resumes are loaded into the database, so every posting is measured against the experience I actually have.
+- **Alerts are scanned automatically.** It reads incoming LinkedIn job-alert emails, extracts each opportunity and removes duplicates.
+- **Every posting gets a match score.** Each job is scored against my resume profiles, with a breakdown for role and responsibility match, domain alignment, title alignment and work preference. Postings that clear the threshold reach the **Daily Digest**, tagged Apply, Review or Skip, with the best-fit resume recommended.
+- **Every opportunity is tracked from start to finish.** Backlog, Pipeline (applied), Archive and Expired views keep the working list clean.
+- **System health is visible.** The System Status view shows each run's stages, counts, run log and source health.
+
+**Daily Pull** is a manual trigger: one click pulls any new LinkedIn alert emails, then scores them and adds them to the dashboard.
+
+## How it works
 
 ```
-Email alerts ─IMAP─> Detect ─> Identify jobs ─> Fetch ─> Parse ─> Score ─> De-duplicate ─> Dashboard refresh
-                                                                              │
-                                                                         SQLite store
+LinkedIn job alerts ─IMAP─> Detect ─> Identify jobs ─> Fetch ─> Parse ─> Score vs. resumes ─> De-duplicate ─> Daily Digest
+                                                                                │
+                                                          SQLite: jobs, resume profiles, lifecycle states
 ```
 
-## Results (from the System Status view)
+## Results
 
 | Measure | Value |
 |---|---|
-| Logged pipeline runs | 66 |
-| Largest single run | 912 emails scanned, 2,166 jobs processed in about 20 minutes |
-| Jobs tracked in the database | 4,340 |
+| Largest single run | 912 emails scanned and 2,166 opportunities processed in about 20 minutes |
+| Opportunities tracked | 4,340 |
+| Automated runs logged | 66 |
 
 ![System Status](docs/system-status.png)
 
+## Beyond job searching
+
+The same engine (intake, scoring against defined criteria, a prioritized digest, lifecycle tracking) fits any team buried in incoming volume:
+
+- Recruiters screening candidates
+- Sales teams qualifying leads
+- Procurement reviewing bids
+- Service desks triaging requests
 
 ## Design decisions
 
-- **Rules before AI:** deterministic scoring is explainable, free to run and easy to tune. AI enrichment can be added where rules fall short.
+- **Explainable scoring:** every score shows its breakdown, so a recommendation can be checked rather than trusted blindly.
+- **Rules first:** deterministic scoring is predictable, free to run and easy to tune; AI enrichment can be added where rules fall short.
 - **Visibility at every stage:** each run records counts per stage, so a stall or drop-off shows up immediately.
-- **Lifecycle, not just a list:** postings move through clear states, so expired and stale items leave the working view.
-
-## What I'd improve next
-
-- Fetch full job descriptions to sharpen scoring beyond titles and metadata
-- Add a staleness alert when no successful run has occurred in 48 hours
 
 ## Stack
 
